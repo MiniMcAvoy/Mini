@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-void: #06070B;
+  --surface-glass: rgba(13, 16, 25, 0.75);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --prism-indigo: #4F46E5;
+  --prism-violet: #7C3AED;
+  --prism-cyan: #06B6D4;
+  --prism-rose: #EC4899;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-void);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Subtle architectural grid lines */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Smoked dark glass surface with hairline border */
+.aurora-card {
+  position: relative;
+  background: rgba(13, 16, 25, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, background-color 200ms ease;
+}
+
+.aurora-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.55),
+    rgba(124, 58, 237, 0.45),
+    rgba(6, 182, 212, 0.55),
+    rgba(236, 72, 153, 0.45)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aurora-card:hover::after,
+.aurora-card:focus-visible::after {
+  opacity: 1;
+}
+
+.aurora-card:hover {
+  background: rgba(16, 20, 32, 0.86);
+}
+
+/* Metallic glass surface for VIP Creator Pass */
+.vip-metallic-glass {
+  position: relative;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(79, 70, 229, 0.16) 0%, transparent 55%),
+    radial-gradient(90% 90% at 100% 100%, rgba(6, 182, 212, 0.14) 0%, transparent 50%),
+    radial-gradient(80% 80% at 85% 15%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+    linear-gradient(160deg, rgba(20, 24, 38, 0.92) 0%, rgba(10, 12, 20, 0.96) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Hide horizontal scrollbar for mobile pill bar while keeping touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom sleek dark scrollbar for drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #06070B;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

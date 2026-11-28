@@ -1,0 +1,6 @@
+{
+  "name": "HYPER FRAMES",
+  "description": "HYPER FRAMES — Agency-grade creator studio and digital editing hub for custom video edits, PNG packs, presets, VFX, SFX, and templates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
