@@ -1,18 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AudioWaveform,
   Bike,
   Cake,
   Car,
-  Clapperboard,
   Film,
-  Heart,
+  Laugh,
   Layers,
   Palette,
-  Smartphone,
+  Pause,
+  Play,
   Sparkles,
   Type,
   Wand2,
+  Zap,
 } from 'lucide-react';
 import type { ArtworkTheme } from '../data/hyperFramesData';
 
@@ -22,24 +23,19 @@ interface MediaArtworkProps {
   accent?: 'indigo' | 'violet' | 'cyan' | 'rose' | 'amber';
   title: string;
   sampleText?: string;
+  lutSwatches?: string[];
   className?: string;
   compact?: boolean;
+  checkerboard?: boolean;
+  isPlayingAudio?: boolean;
 }
 
-const ACCENT_GLOWS: Record<NonNullable<MediaArtworkProps['accent']>, string> = {
-  indigo: 'from-indigo-600/35 via-violet-700/18 to-[#06070B]',
-  violet: 'from-violet-600/35 via-fuchsia-600/18 to-[#06070B]',
-  cyan: 'from-cyan-500/32 via-indigo-600/18 to-[#06070B]',
-  rose: 'from-pink-500/32 via-violet-600/18 to-[#06070B]',
-  amber: 'from-amber-500/28 via-rose-500/14 to-[#06070B]',
-};
-
-const ACCENT_STROKE: Record<NonNullable<MediaArtworkProps['accent']>, string> = {
-  indigo: '#818CF8',
-  violet: '#A78BFA',
-  cyan: '#22D3EE',
-  rose: '#F472B6',
-  amber: '#FBBF24',
+const ACCENT_BACKDROP: Record<NonNullable<MediaArtworkProps['accent']>, string> = {
+  amber: 'from-[#E5B84B]/26 via-[#8C681A]/16 to-[#070709]',
+  indigo: 'from-indigo-500/25 via-slate-900/30 to-[#070709]',
+  violet: 'from-violet-500/24 via-[#2A1D12]/25 to-[#070709]',
+  cyan: 'from-[#E5B84B]/22 via-slate-800/25 to-[#070709]',
+  rose: 'from-rose-500/24 via-[#241614]/25 to-[#070709]',
 };
 
 export const CategoryIcon: React.FC<{ theme: ArtworkTheme; className?: string }> = ({
@@ -47,53 +43,60 @@ export const CategoryIcon: React.FC<{ theme: ArtworkTheme; className?: string }>
   className = 'w-4 h-4',
 }) => {
   switch (theme) {
-    case 'wedding':
-      return <Film className={className} />;
     case 'car':
-      return <Car className={className} />;
+      return <Car strokeWidth={1.5} className={className} />;
     case 'bike':
-      return <Bike className={className} />;
+      return <Bike strokeWidth={1.5} className={className} />;
     case 'birthday-bg':
-      return <Cake className={className} />;
-    case 'apps':
-      return <Smartphone className={className} />;
-    case 'hbd-text':
-      return <Sparkles className={className} />;
-    case 'vfx':
-      return <Wand2 className={className} />;
-    case 'mass-text':
-      return <Type className={className} />;
-    case 'slowmo':
-      return <Clapperboard className={className} />;
-    case 'love-text':
-      return <Heart className={className} />;
-    case 'sfx':
-      return <AudioWaveform className={className} />;
-    case 'color':
-      return <Palette className={className} />;
+      return <Cake strokeWidth={1.5} className={className} />;
     case 'overlay':
-      return <Layers className={className} />;
+      return <Layers strokeWidth={1.5} className={className} />;
+    case 'hbd-text':
+      return <Sparkles strokeWidth={1.5} className={className} />;
+    case 'boss-text':
+    case 'brother-text':
+    case 'leader-text':
+      return <Type strokeWidth={1.5} className={className} />;
+    case 'transition':
+      return <Zap strokeWidth={1.5} className={className} />;
+    case 'vfx':
+      return <Wand2 strokeWidth={1.5} className={className} />;
+    case 'comedy':
+      return <Laugh strokeWidth={1.5} className={className} />;
+    case 'sfx':
+      return <AudioWaveform strokeWidth={1.5} className={className} />;
+    case 'color':
+      return <Palette strokeWidth={1.5} className={className} />;
     default:
-      return <Film className={className} />;
+      return <Film strokeWidth={1.5} className={className} />;
   }
 };
 
 export const MediaArtwork: React.FC<MediaArtworkProps> = ({
   imageUrl,
   theme,
-  accent = 'indigo',
+  accent = 'amber',
   title,
   sampleText,
+  lutSwatches,
   className = '',
   compact = false,
+  checkerboard = false,
+  isPlayingAudio = false,
 }) => {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
   const showImage = Boolean(imageUrl) && !imgError;
-  const strokeColor = ACCENT_STROKE[accent];
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#080A12] select-none ${className}`}
+      className={`relative overflow-hidden select-none ${
+        checkerboard ? 'bg-cutout-checker' : 'bg-[#09090D]'
+      } ${className}`}
     >
       {showImage ? (
         <>
@@ -105,45 +108,243 @@ export const MediaArtwork: React.FC<MediaArtworkProps> = ({
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06070B]/90 via-[#06070B]/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-[#070709]/15 to-transparent" />
         </>
       ) : (
         <div className="relative h-full w-full overflow-hidden">
-          {/* Rich Multi-layered Studio Backdrop */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${ACCENT_GLOWS[accent]}`}
-          />
-          <div
-            className="absolute inset-0 opacity-35"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
-            }}
-          />
+          {!checkerboard && (
+            <div className={`absolute inset-0 bg-gradient-to-br ${ACCENT_BACKDROP[accent]}`} />
+          )}
+          {!checkerboard && (
+            <div
+              className="absolute inset-0 opacity-35"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+          )}
 
-          {/* 1. Sound Effects (SFX) — Mastering DAW Spectral Visualizer */}
+          {/* Car & Bike Cutout bespoke studio artwork */}
+          {(theme === 'car' || theme === 'bike') && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4 text-center">
+              <div
+                className={`flex h-12 w-12 items-center justify-center rounded-2xl border bg-[#070709]/75 ${
+                  accent === 'rose'
+                    ? 'border-rose-400/35 text-rose-300'
+                    : accent === 'indigo'
+                      ? 'border-indigo-400/35 text-indigo-300'
+                      : accent === 'violet'
+                        ? 'border-violet-400/35 text-violet-300'
+                        : 'border-[#E5B84B]/40 text-[#E5B84B]'
+                }`}
+              >
+                <CategoryIcon theme={theme} className="h-6 w-6" />
+              </div>
+              <span className="font-mono text-[10px] tracking-[0.2em] text-slate-200 uppercase">
+                {sampleText || (theme === 'car' ? 'CAR PNG' : 'BIKE PNG')}
+              </span>
+            </div>
+          )}
+
+          {/* Birthday Backgrounds — distinct color variants per card */}
+          {theme === 'birthday-bg' && (
+            <svg viewBox="0 0 320 200" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id={`bdaySpot1-${accent}`} cx="28%" cy="35%" r="48%">
+                  <stop
+                    offset="0%"
+                    stopColor={accent === 'rose' ? '#EC4899' : accent === 'indigo' ? '#6366F1' : '#E5B84B'}
+                    stopOpacity="0.48"
+                  />
+                  <stop offset="100%" stopColor="#070709" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id={`bdaySpot2-${accent}`} cx="74%" cy="42%" r="46%">
+                  <stop
+                    offset="0%"
+                    stopColor={accent === 'amber' ? '#F3D47E' : accent === 'rose' ? '#E5B84B' : '#A78BFA'}
+                    stopOpacity="0.38"
+                  />
+                  <stop offset="100%" stopColor="#070709" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="320" height="200" fill={`url(#bdaySpot1-${accent})`} />
+              <rect width="320" height="200" fill={`url(#bdaySpot2-${accent})`} />
+              <ellipse cx="160" cy="168" rx="122" ry="20" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+              <ellipse cx="160" cy="168" rx="80" ry="12" fill="none" stroke="rgba(229,184,75,0.38)" strokeWidth="1" />
+              <circle cx="62" cy="64" r="14" fill="rgba(229,184,75,0.24)" />
+              <circle cx="248" cy="54" r="18" fill="rgba(255,255,255,0.12)" />
+              <text x="160" y="108" textAnchor="middle" fill="#F8FAFC" fontSize="11" fontFamily="monospace" letterSpacing="2.4" opacity="0.82">
+                {(sampleText || 'STAGE BACKDROP').slice(0, 16)}
+              </text>
+            </svg>
+          )}
+
+          {/* Overlays */}
+          {theme === 'overlay' && (
+            <svg viewBox="0 0 320 220" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              {[40, 72, 104, 136, 168].map((yPos, idx) => (
+                <React.Fragment key={idx}>
+                  <rect x="14" y={yPos} width="10" height="14" rx="2" fill="rgba(255,255,255,0.14)" />
+                  <rect x="296" y={yPos} width="10" height="14" rx="2" fill="rgba(255,255,255,0.14)" />
+                </React.Fragment>
+              ))}
+              <rect x="38" y="34" width="244" height="152" rx="8" fill="rgba(7,7,9,0.62)" stroke="rgba(255,255,255,0.16)" />
+              <path d="M52 60 L52 46 L66 46" fill="none" stroke="#E5B84B" strokeWidth="1.8" />
+              <path d="M268 60 L268 46 L254 46" fill="none" stroke="#E5B84B" strokeWidth="1.8" />
+              <path d="M52 160 L52 174 L66 174" fill="none" stroke="#E5B84B" strokeWidth="1.8" />
+              <path d="M268 160 L268 174 L254 174" fill="none" stroke="#E5B84B" strokeWidth="1.8" />
+              <circle cx="130" cy="96" r="3.5" fill={accent === 'rose' ? '#F43F5E' : '#E5B84B'} />
+              <text x="140" y="100" fill="#F3D47E" fontSize="11" fontFamily="monospace" fontWeight="700">REC 24FPS</text>
+              <text x="160" y="128" textAnchor="middle" fill="#E2E8F0" fontSize="11.5" fontFamily="monospace" letterSpacing="1.5">
+                {(sampleText || '35MM FILM + 2.39:1').slice(0, 18)}
+              </text>
+            </svg>
+          )}
+
+          {/* Text PNG Packs */}
+          {(theme === 'hbd-text' ||
+            theme === 'boss-text' ||
+            theme === 'brother-text' ||
+            theme === 'leader-text') && (
+            <svg viewBox="0 0 320 180" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id={`textGrad-${theme}-${accent}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop
+                    offset="0%"
+                    stopColor={
+                      accent === 'rose'
+                        ? '#F9A8D4'
+                        : accent === 'indigo'
+                          ? '#C7D2FE'
+                          : accent === 'violet'
+                            ? '#DDD6FE'
+                            : '#F3D47E'
+                    }
+                  />
+                  <stop offset="50%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#E5B84B" />
+                </linearGradient>
+              </defs>
+              <rect x="24" y="28" width="272" height="124" rx="12" fill="rgba(7,7,9,0.62)" stroke="rgba(255,255,255,0.14)" />
+              <text x="160" y="62" textAnchor="middle" fill="#94A3B8" fontSize="9.5" fontFamily="monospace" letterSpacing="3">
+                {theme === 'hbd-text'
+                  ? 'BIRTHDAY PNG'
+                  : theme === 'boss-text'
+                    ? 'BOSS PNG'
+                    : theme === 'brother-text'
+                      ? 'BROTHER PNG'
+                      : 'LEADER PNG'}
+              </text>
+              <text
+                x="160"
+                y="102"
+                textAnchor="middle"
+                fill={`url(#textGrad-${theme}-${accent})`}
+                fontSize={compact ? '21' : '23'}
+                fontWeight="900"
+                letterSpacing="-0.4"
+              >
+                {(sampleText || 'TEXT PNG').slice(0, 16)}
+              </text>
+              <line x1="88" y1="120" x2="232" y2="120" stroke="rgba(229,184,75,0.35)" strokeWidth="1.5" />
+            </svg>
+          )}
+
+          {/* 0.05s Transitions */}
+          {theme === 'transition' && (
+            <svg viewBox="0 0 320 180" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <line x1="20" y1="150" x2="300" y2="30" stroke="rgba(229,184,75,0.22)" strokeWidth="16" />
+              <rect x="44" y="54" width="92" height="72" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.24)" />
+              <rect x="184" y="54" width="92" height="72" rx="8" fill="rgba(229,184,75,0.14)" stroke="rgba(229,184,75,0.45)" />
+              <rect x="132" y="42" width="56" height="96" rx="8" fill="rgba(7,7,9,0.92)" stroke="#E5B84B" strokeWidth="1.5" />
+              <text x="160" y="88" textAnchor="middle" fill="#F3D47E" fontSize="14" fontFamily="monospace" fontWeight="800">
+                0.05s
+              </text>
+              <text x="160" y="106" textAnchor="middle" fill="#E2E8F0" fontSize="8.5" fontFamily="monospace" letterSpacing="1.5">
+                {(sampleText || 'SNAP CUT').replace('0.05s ', '').slice(0, 10)}
+              </text>
+            </svg>
+          )}
+
+          {/* Light Effects */}
+          {theme === 'vfx' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
+              <div
+                className={`h-16 w-48 rounded-full blur-xl ${
+                  accent === 'violet'
+                    ? 'bg-gradient-to-r from-[#E5B84B]/35 via-violet-400/40 to-amber-300/30'
+                    : 'bg-gradient-to-r from-amber-500/35 via-[#E5B84B]/50 to-orange-400/35'
+                }`}
+              />
+              <span className="relative z-10 font-mono text-[11px] tracking-[0.22em] text-[#F3D47E] uppercase">
+                {sampleText || 'OPTICAL LIGHT VFX'}
+              </span>
+            </div>
+          )}
+
+          {/* Comedy Effects */}
+          {theme === 'comedy' && (
+            <svg viewBox="0 0 320 180" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <circle cx="160" cy="90" r="64" fill="rgba(229,184,75,0.14)" />
+              <polygon
+                points="160,24 176,58 214,48 194,82 228,104 188,112 198,148 164,128 134,154 136,116 98,116 124,88 102,54 140,62"
+                fill="rgba(229,184,75,0.12)"
+                stroke={accent === 'rose' ? 'rgba(244,114,182,0.55)' : 'rgba(229,184,75,0.55)'}
+                strokeWidth="1.5"
+              />
+              <rect x="82" y="72" width="156" height="36" rx="8" fill="rgba(7,7,9,0.88)" stroke="rgba(229,184,75,0.5)" />
+              <text x="160" y="94" textAnchor="middle" fill="#F3D47E" fontSize="11.5" fontFamily="monospace" fontWeight="700" letterSpacing="1.2">
+                {(sampleText || 'COMEDY FX').slice(0, 16)}
+              </text>
+            </svg>
+          )}
+
+          {/* Sound Effects (SFX) with Animated Play/Pause Visualizer */}
           {theme === 'sfx' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
-              <div className="w-full max-w-[260px] rounded-xl border border-white/10 bg-[#06070B]/70 p-3 backdrop-blur-md">
-                <div className="flex items-center justify-between font-mono text-[9px] text-slate-400 mb-2">
-                  <span>CH 1–2 · MASTER</span>
-                  <span className="text-cyan-300">48kHz / 24-BIT</span>
-                </div>
-                <div className="flex items-end justify-center gap-1 h-12">
-                  {[24, 48, 34, 72, 96, 58, 86, 42, 68, 94, 52, 76, 40, 64, 88, 46, 30, 56, 74, 38].map(
+            <div className="absolute inset-0 flex flex-col justify-between p-4">
+              <div className="flex items-center justify-between font-mono text-[9.5px] text-slate-400 pl-16">
+                <span className="truncate">{sampleText || '24-BIT WAV'}</span>
+                <span className={isPlayingAudio ? 'text-[#E5B84B] font-semibold' : 'text-[#F3D47E]'}>
+                  {isPlayingAudio ? 'PLAYING' : 'TAP WAVE'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3 my-auto">
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    isPlayingAudio
+                      ? 'border-[#F3D47E] bg-[#E5B84B] text-[#070709] shadow-[0_0_16px_rgba(229,184,75,0.45)]'
+                      : 'border-white/15 bg-[#070709]/80 text-white'
+                  }`}
+                >
+                  {isPlayingAudio ? (
+                    <Pause strokeWidth={1.5} className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Play strokeWidth={1.5} className="h-4 w-4 ml-0.5" aria-hidden="true" />
+                  )}
+                </span>
+
+                <div className="flex flex-1 items-end justify-between gap-1 h-12">
+                  {[28, 52, 36, 78, 96, 60, 88, 42, 70, 94, 54, 80, 40, 64, 90, 48, 32].map(
                     (heightPct, idx) => (
                       <span
                         key={idx}
-                        className="w-1.5 rounded-full transition-transform duration-300 group-hover:scale-y-110"
+                        className={`w-1.5 rounded-full transition-all duration-150 ${
+                          isPlayingAudio ? 'animate-pulse' : ''
+                        }`}
                         style={{
-                          height: `${heightPct}%`,
+                          height: isPlayingAudio
+                            ? `${Math.max(22, ((heightPct + ((idx * 17) % 35)) % 95) + 15)}%`
+                            : `${heightPct}%`,
+                          animationDelay: `${idx * 45}ms`,
                           background:
                             idx % 3 === 0
-                              ? '#06B6D4'
+                              ? '#E5B84B'
                               : idx % 2 === 0
-                                ? '#7C3AED'
-                                : '#EC4899',
+                                ? '#F3D47E'
+                                : '#78716C',
                         }}
                       />
                     )
@@ -153,174 +354,38 @@ export const MediaArtwork: React.FC<MediaArtworkProps> = ({
             </div>
           )}
 
-          {/* 2. Mass Text Edits — Bold Kinetic Typography Slam */}
-          {theme === 'mass-text' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-              <span
-                className="font-mono text-[10px] tracking-[0.26em] text-indigo-300/80 uppercase"
-                aria-hidden="true"
-              >
-                KINETIC SLAM · 60FPS
-              </span>
-              <span
-                className={`mt-1 font-extrabold tracking-tight leading-none text-white drop-shadow-[0_6px_22px_rgba(79,70,229,0.55)] ${
-                  compact ? 'text-lg' : 'text-xl sm:text-2xl'
-                }`}
-              >
-                {sampleText || 'NO MERCY. ALL FOCUS.'}
-              </span>
-              <div className="mt-2.5 flex items-center gap-1.5">
-                <span className="h-0.5 w-8 rounded-full bg-indigo-400/80" />
-                <span className="h-1 w-1 rounded-full bg-cyan-300" />
-                <span className="h-0.5 w-8 rounded-full bg-cyan-400/80" />
-              </div>
-            </div>
-          )}
-
-          {/* 3. Happy Birthday Text Edits — Metallic Gold & Prism Title Stage */}
-          {theme === 'hbd-text' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-              <div className="rounded-xl border border-amber-300/20 bg-[#06070B]/55 px-4 py-2.5 backdrop-blur-sm">
-                <span className="block font-mono text-[9px] tracking-[0.25em] text-amber-300/85 uppercase">
-                  3D CHROME TITLE
-                </span>
-                <span
-                  className={`mt-0.5 block font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-white to-pink-200 bg-clip-text text-transparent ${
-                    compact ? 'text-base' : 'text-lg sm:text-xl'
-                  }`}
-                >
-                  {sampleText || 'HAPPY BIRTHDAY'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* 4. Sad / Love Text Edits — Midnight Poetic Lyric Frame */}
-          {theme === 'love-text' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-              <div className="w-full max-w-[240px] space-y-2">
-                <div className="flex items-center justify-center gap-2 text-[10px] font-mono text-pink-300/80">
-                  <Heart className="h-3 w-3 fill-pink-400/40 text-pink-400" />
-                  <span>LYRIC MOTION</span>
-                </div>
-                <p
-                  className={`italic font-semibold tracking-wide text-rose-50/95 leading-snug ${
-                    compact ? 'text-sm' : 'text-base sm:text-lg'
-                  }`}
-                >
-                  “{sampleText || 'Some memories never fade'}”
-                </p>
-                <div className="mx-auto h-1 w-28 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-pink-500 to-violet-400" />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 5. Slow-Mo Reel Edits — Optical Flow Velocity Curve NLE */}
-          {theme === 'slowmo' && (
-            <div className="absolute inset-0 flex items-center justify-center px-5">
-              <div className="w-full max-w-[260px] rounded-xl border border-white/10 bg-[#06070B]/70 p-3 backdrop-blur-md">
-                <div className="flex items-center justify-between font-mono text-[9px] text-slate-400 mb-1">
-                  <span>SPEED RAMP</span>
-                  <span className="text-cyan-300">120FPS → 0.25x</span>
-                </div>
-                <svg
-                  viewBox="0 0 240 68"
-                  className="w-full h-12"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <line x1="0" y1="54" x2="240" y2="54" stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
-                  <path
-                    d="M8 54 C 50 54, 68 12, 118 38 C 165 62, 188 14, 232 14"
-                    stroke={strokeColor}
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
+          {/* Color Grading Swatches */}
+          {theme === 'color' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4">
+              <div className="flex items-center gap-2">
+                {(lutSwatches ?? ['#09090D', '#B88A28', '#E5B84B', '#FAF0CA']).map((hex, idx) => (
+                  <span
+                    key={idx}
+                    className="h-9 w-9 rounded-xl border border-white/15 shadow-md"
+                    style={{ backgroundColor: hex }}
                   />
-                  <circle cx="68" cy="28" r="3.5" fill="#F8FAFC" />
-                  <circle cx="118" cy="38" r="4" fill="#06B6D4" />
-                  <circle cx="188" cy="20" r="3.5" fill="#EC4899" />
-                </svg>
+                ))}
               </div>
+              <span className="font-mono text-[10px] tracking-[0.2em] text-[#F3D47E] uppercase">
+                {sampleText || '3D .CUBE GRADE'}
+              </span>
             </div>
           )}
 
-          {/* 6. Overlays — Cinema Viewfinder & 2.39:1 Film Gate */}
-          {theme === 'overlay' && (
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div className="relative h-full w-full max-w-[250px] max-h-[120px] rounded-lg border border-white/20 bg-[#06070B]/50 flex flex-col items-center justify-center">
-                <span className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-cyan-400/90" />
-                <span className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-cyan-400/90" />
-                <span className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-cyan-400/90" />
-                <span className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-cyan-400/90" />
-                <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-rose-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-                  <span>REC 24FPS</span>
-                </div>
-                <span className="mt-1 font-mono text-[11px] font-semibold tracking-wider text-slate-200">
-                  {sampleText || '35MM FILM + 2.39:1'}
-                </span>
-              </div>
-            </div>
-          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/80 via-transparent to-transparent" />
+        </div>
+      )}
 
-          {/* 7. Birthday Backgrounds — Studio Volumetric Bokeh Stage */}
-          {theme === 'birthday-bg' && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="relative h-28 w-56 flex items-center justify-center">
-                <div className="absolute left-4 top-2 h-16 w-16 rounded-full bg-pink-500/35 blur-md" />
-                <div className="absolute right-6 top-1 h-20 w-20 rounded-full bg-amber-400/30 blur-md" />
-                <div className="absolute left-20 bottom-1 h-14 w-14 rounded-full bg-cyan-400/30 blur-md" />
-                <div className="relative z-10 rounded-xl border border-white/15 bg-[#06070B]/65 px-4 py-2 text-center backdrop-blur-md">
-                  <span className="block font-mono text-[9px] tracking-[0.22em] text-pink-300">
-                    4K STUDIO BACKDROP
-                  </span>
-                  <span className="text-xs font-bold text-white">
-                    {sampleText || 'BOKEH & SPOTLIGHT STAGE'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 8. Trending Editing Apps & Tools — Mobile Timeline & Asset Deck */}
-          {theme === 'apps' && (
-            <div className="absolute inset-0 flex items-center justify-center px-5">
-              <div className="w-full max-w-[250px] space-y-2 rounded-xl border border-white/12 bg-[#06070B]/70 p-3 backdrop-blur-md">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="h-9 rounded-lg border border-cyan-400/25 bg-cyan-500/10 flex items-center justify-center font-mono text-[10px] font-semibold text-cyan-300">
-                    XML
-                  </div>
-                  <div className="h-9 rounded-lg border border-indigo-400/25 bg-indigo-500/10 flex items-center justify-center font-mono text-[10px] font-semibold text-indigo-300">
-                    .CUBE
-                  </div>
-                  <div className="h-9 rounded-lg border border-pink-400/25 bg-pink-500/10 flex items-center justify-center font-mono text-[10px] font-semibold text-pink-300">
-                    FONTS
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2 flex-1 rounded-sm bg-indigo-500/45" />
-                  <span className="h-2 w-12 rounded-sm bg-cyan-400/55" />
-                  <span className="h-2 w-8 rounded-sm bg-pink-500/45" />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Fallback icon if an unlisted theme appears */}
-          {!['sfx', 'mass-text', 'hbd-text', 'love-text', 'slowmo', 'overlay', 'birthday-bg', 'apps'].includes(
-            theme
-          ) && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CategoryIcon
-                theme={theme}
-                className="w-10 h-10 text-white/30 transition-transform duration-300 group-hover:scale-110"
-              />
-            </div>
-          )}
-
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06070B]/90 via-transparent to-transparent" />
+      {/* LUT swatches ribbon for image-backed Color Grading cards */}
+      {showImage && lutSwatches && lutSwatches.length > 0 && (
+        <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1 rounded-lg border border-white/15 bg-[#070709]/80 p-1 backdrop-blur-md">
+          {lutSwatches.map((hex, idx) => (
+            <span
+              key={idx}
+              className="h-3 w-3 rounded-sm border border-white/15"
+              style={{ backgroundColor: hex }}
+            />
+          ))}
         </div>
       )}
     </div>

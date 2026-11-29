@@ -7,13 +7,18 @@
 
 :root {
   color-scheme: dark;
-  --bg-void: #06070B;
-  --surface-glass: rgba(13, 16, 25, 0.75);
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --prism-indigo: #4F46E5;
-  --prism-violet: #7C3AED;
-  --prism-cyan: #06B6D4;
-  --prism-rose: #EC4899;
+  --bg-void: #070709;
+  --surface-glass: rgba(15, 15, 20, 0.78);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --champagne-gold: #E5B84B;
+  --champagne-soft: #F3D47E;
+  --champagne-deep: #B88A28;
+}
+
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -21,30 +26,55 @@ html {
   color: #F8FAFC;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background-color: var(--bg-void);
   min-height: 100dvh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ultra-faint 2% cinema film-grain texture */
+.bg-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.022;
 }
 
 /* Subtle architectural grid lines */
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
-/* Smoked dark glass surface with hairline border */
+/* Subtle dark-glass transparent PNG checkerboard framing */
+.bg-cutout-checker {
+  background-color: #09090D;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Smoked dark glass surface with hairline border & subtle champagne-gold prism hover */
 .aurora-card {
   position: relative;
-  background: rgba(13, 16, 25, 0.75);
+  background: rgba(14, 14, 19, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, background-color 200ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .aurora-card::after {
@@ -55,10 +85,10 @@ body {
   padding: 1px;
   background: linear-gradient(
     135deg,
-    rgba(79, 70, 229, 0.55),
-    rgba(124, 58, 237, 0.45),
-    rgba(6, 182, 212, 0.55),
-    rgba(236, 72, 153, 0.45)
+    rgba(229, 184, 75, 0.6),
+    rgba(243, 212, 126, 0.32),
+    rgba(255, 255, 255, 0.16),
+    rgba(184, 138, 40, 0.45)
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -67,7 +97,7 @@ body {
   mask-composite: exclude;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .aurora-card:hover::after,
@@ -76,20 +106,13 @@ body {
 }
 
 .aurora-card:hover {
-  background: rgba(16, 20, 32, 0.86);
+  background: rgba(19, 19, 25, 0.88);
 }
 
-/* Metallic glass surface for VIP Creator Pass */
-.vip-metallic-glass {
-  position: relative;
-  background:
-    radial-gradient(120% 100% at 0% 0%, rgba(79, 70, 229, 0.16) 0%, transparent 55%),
-    radial-gradient(90% 90% at 100% 100%, rgba(6, 182, 212, 0.14) 0%, transparent 50%),
-    radial-gradient(80% 80% at 85% 15%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
-    linear-gradient(160deg, rgba(20, 24, 38, 0.92) 0%, rgba(10, 12, 20, 0.96) 100%);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+/* Right-edge smooth fade mask for horizontally scrolled pill bars */
+.pill-scroll-mask {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%);
 }
 
 /* Hide horizontal scrollbar for mobile pill bar while keeping touch scroll */
@@ -107,14 +130,14 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #06070B;
+  background: #070709;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(229, 184, 75, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(229, 184, 75, 0.42);
 }
 
 @media (prefers-reduced-motion: reduce) {
